@@ -1,0 +1,13 @@
+FROM node:18 as build
+
+WORKDIR /app
+COPY . .
+
+ENV YARN_CACHE_FOLDER=/root/.yarn
+RUN yarn install --frozen-lockfile
+RUN yarn build
+
+FROM --platform=linux/amd64 node:18-alpine
+COPY --from=build /app/dist dist
+
+CMD ["node", "dist"]

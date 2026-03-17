@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches:
+      - main
+jobs:
+  main:
+    name: MAIN pipeline
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    env:
+      SSH_PRIVATE_KEY: ${{secrets.SSH_PRIVATE_KEY}}
+      SSH_KEY_PATH: ${{ github.workspace }}/../private.key
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create SSH key
+        run: |
+          mkdir -p ~/.ssh/
+          echo "$SSH_PRIVATE_KEY" > ../private.key
+          sudo chmod 600 ../private.key
+        shell: bash
+      - name: Build the Docker image
+        run: docker buildx build -t dokku/back:latest .
+       
+      - name: Save and upload Docker image
+        run: docker image save dokku/back:latest | bzip2 | ssh -i $SSH_KEY_PATH -o StrictHostKeyChecking=no github@159.223.214.44 "docker load"
+      
+      - name: Dokku create, deploy and tag
+        run: ssh -i $SSH_KEY_PATH -o StrictHostKeyChecking=no github@159.223.214.44 "dokku git:from-image back dokku/back:latest || true && dokku ps:rebuild back && dokku cleanup"

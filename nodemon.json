@@ -1,0 +1,7 @@
+{
+  "watch": ["src"],
+  "ignore": ["./db", "src/**/*.test.ts"],
+  "ext": "ts,mjs,js,json,graphql",
+  "exec": "rm -rf ./dist/* && etsc --loader:.png=file && cp ./src/service/mailer/logo.png ./dist/service/mailer/logo.png && PORT=3001 node ./dist/bin/server.js",
+  "legacyWatch": true
+}
