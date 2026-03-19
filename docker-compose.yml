@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    ports:
+      - '5433:5432'
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: funt_coffee
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  directus:
+    image: directus/directus:11
+    restart: unless-stopped
+    ports:
+      - '8055:8055'
+    depends_on:
+      - postgres
+    environment:
+      DB_CLIENT: pg
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: funt_coffee
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      KEY: '${DIRECTUS_KEY:-replace-with-random-key}'
+      SECRET: '${DIRECTUS_SECRET:-replace-with-random-secret}'
+      ADMIN_EMAIL: '${DIRECTUS_ADMIN_EMAIL:-admin@funt.coffee}'
+      ADMIN_PASSWORD: '${DIRECTUS_ADMIN_PASSWORD:-change-me}'
+      WEBSOCKETS_ENABLED: 'true'
+      CORS_ENABLED: 'true'
+      CORS_ORIGIN: 'true'
+    volumes:
+      - directus_uploads:/directus/uploads
+      - directus_extensions:/directus/extensions
+
+volumes:
+  pgdata:
+  directus_uploads:
+  directus_extensions:
